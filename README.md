@@ -1,8 +1,16 @@
 # SAR Drone Swarm Simulator
-**Venture Project (Track V) — Principles of AI-001**
 
-Multi-Agent Search & Rescue simulation powered by **Utility-Based AI agents**.
-No LLM, no API key required — pure mathematical decision-making.
+A multi-agent search-and-rescue simulation: a swarm of drones with different roles explores a disaster map, avoids hazards, returns to base on low battery and finds victims. Each drone is a **utility-based agent**: it scores candidate waypoints with a weighted utility function, with no LLM and no API key.
+
+Built with Python, Streamlit, Flask and an HTML5 Canvas renderer. Venture Project for the Principles of AI course (Woosong University).
+
+**Highlights**
+- Utility-based decision-making (Russell & Norvig, Ch. 2) with explainable per-decision reasons
+- Role specialisation: Scout / Rescuer / Relay with different speeds and behaviour
+- Shared *blackboard* memory for coverage, zone assignment and messages between drones
+- Battery model with automatic return-to-hub
+- Flicker-free 60 fps rendering: the simulation runs in Python, drawing happens in the browser
+- SQLite mission log (decisions, victim events, mission summaries)
 
 ---
 
@@ -13,7 +21,9 @@ pip install -r requirements.txt
 streamlit run streamlit_app.py
 ```
 
-Then open http://localhost:8501, press **▶ Start**.
+Then open http://localhost:8501 and press **▶ Start**. Use the sidebar to change the number of drones (2–5) and the map seed.
+
+The browser canvas reads the simulation state from a local Flask server on port `5123`, so the app is meant to be run locally.
 
 ---
 
@@ -107,3 +117,10 @@ To run on physical drones, replace `_move()` with MAVLink / ROS 2 GPS
 waypoint commands. Victim detection comes from on-board camera + CV model.
 Blackboard syncs over mesh radio (LoRa / XBee). The utility function and
 role logic remain identical.
+
+---
+
+## Known limitations
+
+- On some map seeds the swarm does not find every victim: drones can keep revisiting already covered sectors instead of the remaining unexplored areas. Better exploration (for example frontier-based targeting) is the next planned improvement.
+- The simulation is 2D and grid-based; sensors and communication are idealised.

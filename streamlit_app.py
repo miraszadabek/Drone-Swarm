@@ -98,12 +98,16 @@ class SwarmSim:
                 self._summary_saved = True
 
     def _persist_new_events(self):
-        decisions = self.blackboard.get_recent_decisions(120)
-        for decision in decisions[self._persisted_decisions:]:
-            self.storage.save_utility_decision(
-                decision["drone_id"], decision["reason"], decision["score"]
-            )
-        self._persisted_decisions = len(decisions)
+        # The blackboard keeps only the last 120 decisions, so track new ones
+        # by the running total instead of the list length.
+        total = self.blackboard.summary()["total_decisions"]
+        new_count = min(total - self._persisted_decisions, 120)
+        if new_count > 0:
+            for decision in self.blackboard.get_recent_decisions(new_count):
+                self.storage.save_utility_decision(
+                    decision["drone_id"], decision["reason"], decision["score"]
+                )
+        self._persisted_decisions = total
 
         victims = self.blackboard.get_found_victims()
         for victim in victims[self._persisted_victims:]:
